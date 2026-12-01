@@ -1,1 +1,17 @@
-{"name":"jarvisweb","version":"0.1.0","private":true,"description":"JARVIS web com chat NVIDIA, voz e esfera Three.js","scripts":{"start":"node server.js","check":"node --check server.js && node --check public/app.js"},"engines":{"node":">=20"}}
+{
+  "name": "jarvisweb",
+  "version": "8.0.0",
+  "private": true,
+  "description": "JARVIS web com Hermes CLI seguro, voz, Ollama local, esfera Three.js e ponte ESP32",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check public/web-app-commands.js && node --check jarvis-node/core/approval-manager.js && node --check jarvis-node/core/approval-manager.test.js && node --check jarvis-node/core/bridge-client.js && node --check jarvis-node/core/bridge-client.test.js && node --check jarvis-node/core/server-approval.test.js && node --check jarvis-node/core/web-app-commands.test.js && node --check jarvis-node/core/wifi-credentials.js && node --check jarvis-node/core/ollama.test.js && node --check jarvis-node/core/hermes-cli.test.js && node --check jarvis-node/esp32/data/app.js && node --check jarvis-node/esp32/data/web-app-commands.js && node --check jarvis-node/core/launcher-store.js && node --check jarvis-node/core/launcher-store.test.js && node --check jarvis-node/core/phone-config.test.js && node --check jarvis-node/core/fast-chat.test.js && node --check jarvis-node/core/clock-toolcall.test.js && node --check jarvis-node/core/streaming.test.js",
+    "test": "node --test jarvis-node/core/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

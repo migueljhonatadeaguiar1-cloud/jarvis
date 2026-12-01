@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020204">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>JARVIS // Orb Interface</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="JARVIS início"><span class="brand-mark">◈</span><span>J.A.R.V.I.S.</span></a>
+      <div class="topbar-right">
+        <div class="system-readout"><span id="liveDot" class="live-dot off"></span><span id="systemStatus">CONECTANDO</span><span class="readout-divider">//</span><span id="coreLabel">NÚCLEO LOCAL</span></div>
+        <button id="settingsButton" class="icon-button" type="button" aria-label="Configurações" title="Configurações">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="pairMode" class="mode mode-pair" hidden>
+        <p class="eyebrow">PAREAMENTO // PRIMEIRO ACESSO</p>
+        <h1>Identifique-se, Senhor.</h1>
+        <p class="subhead">Informe uma única vez o JARVIS_NODE_TOKEN do firmware. Ele fica salvo neste celular e nunca é enviado em texto.</p>
+        <input id="nodeToken" class="token-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token de 32+ caracteres">
+        <p id="tokenError" class="token-error" role="alert"></p>
+        <button id="pairButton" class="send-button wide" type="button">CONECTAR AO JARVIS ↗</button>
+      </section>
+
+      <section id="chatMode" class="mode mode-chat" hidden>
+        <div class="chat-heading">
+          <div><p class="eyebrow">CONVERSAÇÃO LOCAL // JARVIS NODE</p><h1>À sua disposição, Senhor.</h1><p class="subhead" id="subhead">Comandos para o computador passam pela sua aprovação aqui no celular.</p></div>
+          <button id="voiceModeButton" class="mode-switch" type="button"><span class="switch-icon">◉</span> MODO VOZ</button>
+        </div>
+        <div id="messages" class="messages" aria-live="polite">
+          <article class="message message-system"><div class="message-label">J.A.R.V.I.S. // ONLINE</div><p>Interface conectada. Como posso ser útil?</p></article>
+        </div>
+        <form id="chatForm" class="composer">
+          <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Escreva para o JARVIS..." aria-label="Mensagem para o JARVIS"></textarea>
+          <div class="composer-footer"><span id="chatHint">Toque em ENVIAR</span><button id="sendButton" class="send-button" type="submit">ENVIAR <span>↗</span></button></div>
+        </form>
+        <div class="quick-actions">
+          <button type="button" data-prompt="Abra o Word">WORD</button>
+          <button type="button" data-prompt="Abra o Chrome">CHROME</button>
+          <button type="button" data-prompt="Abra o VS Code">VS CODE</button>
+          <button type="button" data-prompt="Abra o Claude">CLAUDE</button>
+          <button type="button" data-prompt="Resuma o que você pode fazer.">CAPACIDADES</button>
+          <button id="forgetToken" type="button">TROCAR TOKEN</button>
+        </div>
+      </section>
+
+      <section id="settingsMode" class="mode mode-settings" hidden>
+        <div class="settings-top"><button id="settingsBack" class="back-button" type="button">← VOLTAR</button><p class="eyebrow">CONFIGURAÇÕES // NÚCLEO LOCAL</p></div>
+        <h1>Configurações</h1>
+        <p class="subhead">Cadastre o que o JARVIS pode abrir. Depois é só dizer, por exemplo: “abra YouTube”, “toque Quero te encontrar” ou “abra Discord”.</p>
+        <p id="settingsStatus" class="settings-status" role="status"></p>
+        <p id="settingsMeta" class="card-note"></p>
+
+        <article class="settings-card">
+          <h2>SPOTIFY // APLICATIVO</h2>
+          <p class="card-note">Onde está o Spotify.exe no computador. Deixe em automático se ele já abre normalmente.</p>
+          <p class="card-note" id="spotifyDetected">Detectado: —</p>
+          <input id="spotifyPath" class="field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="C:\Users\você\AppData\Roaming\Spotify\Spotify.exe">
+          <div class="row"><button id="spotifySave" class="send-button" type="button">SALVAR</button><button id="spotifyAuto" class="mode-switch" type="button">USAR AUTOMÁTICO</button></div>
+        </article>
+
+        <article class="settings-card">
+          <h2>MÚSICAS // LINKS DO SPOTIFY</h2>
+          <p class="card-note">Cole o link (Compartilhar → Copiar link) de uma música, álbum, playlist ou artista.</p>
+          <div id="musicList" class="item-list"></div>
+          <input id="musicName" class="field" type="text" maxlength="40" autocomplete="off" placeholder="Nome (como você vai falar)">
+          <input id="musicLink" class="field" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://open.spotify.com/track/…">
+          <button id="musicAdd" class="send-button wide" type="button">ADICIONAR MÚSICA ↗</button>
+        </article>
+
+        <article class="settings-card">
+          <h2>SITES // CHROME</h2>
+          <div id="siteList" class="item-list"></div>
+          <input id="siteName" class="field" type="text" maxlength="40" autocomplete="off" placeholder="Nome (ex.: YouTube)">
+          <input id="siteUrl" class="field" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="youtube.com">
+          <button id="siteAdd" class="send-button wide" type="button">ADICIONAR SITE ↗</button>
+        </article>
+
+        <article class="settings-card">
+          <h2>APLICATIVOS // PC</h2>
+          <p class="card-note">Caminho completo do .exe no computador. Tipos como cmd, PowerShell e Python são bloqueados.</p>
+          <div id="appList" class="item-list"></div>
+          <input id="appName" class="field" type="text" maxlength="40" autocomplete="off" placeholder="Nome (ex.: Discord)">
+          <input id="appPath" class="field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="C:\Users\você\AppData\Local\Discord\Update.exe">
+          <button id="appAdd" class="send-button wide" type="button">ADICIONAR APLICATIVO ↗</button>
+        </article>
+      </section>
+
+      <section id="voiceMode" class="mode mode-voice" hidden>
+        <div class="voice-topline"><button id="chatModeButton" class="back-button" type="button">← CHAT</button><p class="eyebrow">INTERFACE DE VOZ // ESFERA ATIVA</p><span class="voice-state" id="voiceState">PRONTO</span></div>
+        <div id="orbStage" class="orb-stage"><div class="orb-title">SYSTEM: MARK-42 // NODE</div><canvas id="orbCanvas" class="orb-canvas"></canvas><div class="orb-help">TOQUE PARA OUVIR · ARRASTE PARA GIRAR</div></div>
+        <div class="voice-transcript"><span class="transcript-label">TRANSCRIÇÃO</span><p id="transcript">Toque no microfone para falar com o JARVIS.</p></div>
+        <button id="micButton" class="mic-button" type="button"><span class="mic-glyph">◉</span><span id="micLabel">INICIAR ESCUTA</span></button>
+      </section>
+    </main>
+
+    <footer class="footer"><span>JARVIS // NODE</span><span id="connectionState">NODE: conectando...</span><span>v0.2</span></footer>
+  </div>
+
+  <div id="approval" class="approval" hidden>
+    <div class="approval-card">
+      <p class="eyebrow">AUTORIZAÇÃO NECESSÁRIA</p>
+      <p id="approvalText" class="approval-text"></p>
+      <div class="approval-actions"><button id="approvalNo" class="back-button" type="button">RECUSAR</button><button id="approvalYes" class="send-button" type="button">AUTORIZAR</button></div>
+    </div>
+  </div>
+
+  <script src="/web-app-commands.js" defer></script>
+  <script src="/phone-auth.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

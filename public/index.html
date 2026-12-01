@@ -44,7 +44,7 @@
       </section>
     </main>
 
-    <footer class="footer"><span>JARVIS // ORB INTERFACE</span><span id="connectionState">BACKEND: verificando...</span><span>v0.1 LOCAL</span></footer>
+    <footer class="footer"><span>JARVIS // ORB INTERFACE</span><span id="connectionState">BACKEND: verificando...</span><span>v8.0.0 LOCAL</span></footer>
   </div>
   <dialog id="settingsDialog" class="settings-dialog">
     <form id="settingsForm" method="dialog">
@@ -60,7 +60,8 @@
       <label for="providerSelect">Provedor ativo</label><select id="providerSelect"></select>
       <label for="providerModel">Modelo</label><input id="providerModel" maxlength="180" autocomplete="off" />
       <label for="providerKey"><span id="providerKeyLabel">Chave de API</span> <span id="keyStatus"></span></label><input id="providerKey" type="password" maxlength="500" placeholder="Deixe vazio para manter a chave atual" autocomplete="new-password" />
-      <div id="hermesOptions" hidden><label for="hermesBaseUrl">Endereço local do gateway Hermes (opcional)</label><input id="hermesBaseUrl" maxlength="300" value="http://127.0.0.1:8642/v1" autocomplete="off" /><p class="settings-note">O JARVIS tenta usar o Hermes CLI local automaticamente, sem precisar abrir gateway. Se preferir o gateway OpenAI-compatible, informe sua API_SERVER_KEY; ela é diferente da chave NVIDIA NIM e fica apenas no backend.</p><p class="settings-note">O Hermes pode pesquisar na web e usar as ferramentas configuradas nele. Ações destrutivas e sensíveis devem continuar exigindo confirmação.</p><button id="testHermesButton" class="back-button" type="button">TESTAR HERMES LOCAL</button><span id="hermesTestStatus" class="settings-note" aria-live="polite"></span></div>
+      <div id="hermesOptions" hidden><label for="hermesBaseUrl">Endereço local do gateway Hermes (teste opcional)</label><input id="hermesBaseUrl" maxlength="300" value="http://127.0.0.1:8642/v1" autocomplete="off" /><p class="settings-note">O JARVIS usa o Hermes CLI instalado e configurado neste PC. Configure o provedor e o modelo no próprio Hermes com <code>hermes setup</code> e <code>hermes model</code>; deixe a chave de gateway vazia para usar o CLI. O JARVIS lê apenas os nomes `model.provider` e `model.default`; não lê nem copia sua chave do Hermes.</p><p class="settings-note">Por segurança, o JARVIS inicia o Hermes em safe-mode (desativa MCPs, plugins, hooks e personalizações), em chamada única, com apenas pesquisa/leitura na web. Ele não recebe acesso a terminal, arquivos, navegador automatizado, teclado, mouse nem controle geral do PC. Provedores custom que exigem passar chave/endpoint por argumento são recusados. As ações locais autorizadas pelo JARVIS continuam exigindo aprovação no telefone e no PC. Se informar uma API_SERVER_KEY, o botão testa o gateway separadamente; isso não altera o chat, que usa o CLI.</p><button id="testHermesButton" class="back-button" type="button">TESTAR HERMES CLI (WEB-ONLY)</button><span id="hermesTestStatus" class="settings-note" aria-live="polite"></span></div>
+      <div id="ollamaOptions" hidden><label for="ollamaBaseUrl">Endereço do Ollama local</label><input id="ollamaBaseUrl" maxlength="300" value="http://127.0.0.1:11434/v1" autocomplete="off" /><p class="settings-note">A chamada ao modelo roda neste computador, sem fallback cloud se Ollama falhar. Pesquisas online e tarefas Hermes permanecem serviços separados. Instale o Ollama, baixe um modelo compatível e use o nome exibido em <code>ollama list</code>, por exemplo <code>qwen3:4b</code>.</p><button id="testOllamaButton" class="back-button" type="button">TESTAR OLLAMA E LISTAR MODELOS</button><span id="ollamaTestStatus" class="settings-note" aria-live="polite"></span></div>
       <hr class="settings-divider" />
       <div class="settings-subheading"><h3>JARVIS Voice Studio</h3><span id="voiceStudioStatus" class="settings-note">Verificando…</span></div>
       <p id="voiceStudioDetails" class="settings-note">O JARVIS usa o provedor, a voz e as preferências salvos no Voice Studio.</p>
@@ -69,7 +70,7 @@
       <hr class="settings-divider" />
       <label for="googleClientId">OAuth Client ID</label><input id="googleClientId" maxlength="300" placeholder="Cole o Client ID do aplicativo local" autocomplete="off" />
       <label for="googleClientSecret">OAuth Client Secret</label><input id="googleClientSecret" type="password" maxlength="500" placeholder="Deixe vazio para manter o valor salvo" autocomplete="new-password" />
-      <p class="settings-note">Habilite as APIs Google Calendar e Gmail no Google Cloud. O JARVIS usa gmail.readonly: pode consultar, mas não enviar, alterar, arquivar ou excluir e-mails. Quando o senhor pergunta sobre Agenda ou Gmail, os registros relevantes são enviados ao Hermes para análise; com Hermes indisponível, o JARVIS preserva os dados localmente e não os envia a outro provedor. O Client Secret e o token OAuth ficam no backend local.</p>
+      <p class="settings-note">Habilite as APIs Google Calendar e Gmail no Google Cloud. O JARVIS usa gmail.readonly: pode consultar, mas não enviar, alterar, arquivar ou excluir e-mails. Após a confirmação, os registros necessários podem ser enviados ao provedor de IA selecionado para formular a resposta. Nessa consulta, o JARVIS não fará fallback para outro provedor. O Client Secret e o token OAuth ficam no backend local.</p>
       <hr class="settings-divider" />
       <div class="settings-subheading"><h3>Aplicativos autorizados</h3></div>
       <label for="customAppName">Nome usado no comando</label><input id="customAppName" maxlength="60" placeholder="Ex.: Photoshop" autocomplete="off" />
@@ -83,6 +84,7 @@
   </dialog>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="/web-app-commands.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -1,28 +1,45 @@
 # JARVIS (prototype)
 
-**Local** personal assistant inspired by J.A.R.V.I.S., for Windows 11: a web interface with an animated 3D sphere, chat, Portuguese voice, restricted local actions, and optional integrations (Hermes Agent, Google Calendar/Gmail, Spotify, and the [M-Search+](https://github.com/migueljhonatadeaguiar1-cloud/msearch-plus) search engine).
+**Local** personal assistant inspired by J.A.R.V.I.S., for Windows 11: a web interface with an animated 3D sphere, chat, Portuguese voice, restricted local actions, an optional Ollama local-model engine, and integrations (Hermes Agent, Google Calendar/Gmail, Spotify, and the [M-Search+](https://github.com/migueljhonatadeaguiar1-cloud/msearch-plus) search engine).
 
 > ⚠️ **Prototype.** Built and tested on a single Windows computer. Expect rough edges, and read the [Security](#security) section before connecting accounts or agents.
 >
 > 🇧🇷 The assistant itself (UI labels, speech recognition, voice, voice commands) is in **Brazilian Portuguese**. UI labels are quoted below in Portuguese, with an English gloss where helpful.
 
+## Melhorias da V8 (comparação com a versão que estava no GitHub)
+
+- **JARVIS NODE no celular:** integração completa com ESP32 em modo AP+STA, interface web móvel, autenticação por token e ponte entre o celular e o JARVIS CORE no PC.
+- **Execução contínua no Windows:** scripts para iniciar o CORE em segundo plano ao entrar no Windows, mantê-lo ativo, reiniciá-lo após falhas e registrar logs; também há scripts para instalar e remover a inicialização automática.
+- **Aprovação mais simples e segura:** ações solicitadas pelo celular podem ser autorizadas com um toque no próprio celular; a exigência adicional de aprovação no desktop continua disponível como opção.
+- **Configurações e atalhos gerenciados pelo celular:** cadastro e persistência no PC de aplicativos, sites, músicas e caminho do Spotify, com confirmação ao adicionar aplicativos.
+- **Respostas mais rápidas e resistentes a lentidão:** opção de chat rápido por API para perguntas gerais, Hermes como contingência, maior tolerância a respostas demoradas e indicação de espera no celular.
+- **Streaming de respostas:** texto aparece progressivamente no celular, com renovação do tempo limite enquanto chegam partes da resposta e respeito à preferência de reduzir movimento.
+- **Hora, data e pesquisa melhor tratadas:** hora/data locais respondidas sem chamada à IA; perguntas atuais recebem pesquisa web; chamadas de ferramenta em JSON não são exibidas como resposta ao usuário.
+- **Respostas longas e integrações corrigidas:** limite de tamanho tratado para a ESP32; correções para detectar o executável do VS Code no Windows e para comandos do Spotify recebidos pelo celular.
+- **Mais cobertura de testes e documentação:** novos testes automatizados para aprovações, ponte, credenciais Wi-Fi, configurações, provedores, streaming e comandos móveis; guia de instalação da ESP32 e notas de atualização incluídos.
+- **Publicação mais segura:** o firmware lê Wi-Fi e token apenas do `secrets.h` local; o repositório traz somente um modelo vazio, os exemplos `.env` não contêm chaves reais e a dependência WebSocket foi atualizada sem alertas no `npm audit`.
+
+> A opção de chat rápido envia perguntas gerais ao provedor de nuvem configurado e permanece desligada por padrão no exemplo publicado. Configure segredos apenas localmente; os modelos públicos não incluem `.env` nem `secrets.h`.
+
 ## Features
 
 - **Chat and voice:** text input and browser speech recognition (`pt-BR`); spoken replies through Voice Studio (local Piper, or OpenAI as an option).
 - **Three.js sphere** that reacts to states: idle, listening, processing, executing, and speaking.
-- **Multiple AI providers:** Hermes Agent, NVIDIA NIM, Groq, OpenRouter, DeepSeek, Gemini, and OpenAI. Keys stay on the backend only.
-- **Controlled local actions:** open VS Code, Word, File Explorer, Calculator, and Notepad; create a Python project and `.docx` files; open applications you register yourself.
+- **Multiple AI providers:** Hermes Agent CLI, NVIDIA NIM, Groq, OpenRouter, DeepSeek, Gemini, and OpenAI. Cloud keys stay on the backend; Hermes CLI uses the provider credentials already configured in Hermes itself.
+- **Local-first inference option:** Ollama models run on the Windows PC; the JARVIS backend restricts the Ollama endpoint to loopback, sends no cloud API key, and can list installed models from settings.
+- **Controlled local actions:** open VS Code, Word, File Explorer, Calculator, and Notepad; open Chrome at the fixed Claude and Manus destinations; create a Python project and `.docx` files; open applications you register yourself. Computer actions require the existing phone-and-PC approvals.
 - **Opening briefing** with headlines (Google News Brasil and BBC News Brasil via RSS).
 - **Google Calendar and Gmail** (Gmail is read-only), always with per-action confirmation.
 - **Local search** through M-Search+, plus web search for factual questions, with source links.
 - **Voice activation** ("open JARVIS") through the local Windows speech recognizer.
+- **JARVIS NODE (optional):** ESP32 in AP+STA mode serves a lightweight mobile interface and forwards authenticated requests to JARVIS CORE on the PC. The model stays on the PC; the ESP32 is the network/UI bridge, not an LLM host.
 
 ## Requirements
 
 - Windows 11 (local actions and the `.ps1` scripts are Windows-specific)
-- Node.js 20+ (the backend has no npm dependencies)
+- Node.js 20+ (`npm install` installs the WebSocket dependency used by JARVIS NODE)
 - Python 3.10+ (Voice Studio and M-Search+)
-- Optional: Hermes Agent, a Google Cloud account (OAuth), Spotify desktop
+- Optional: Ollama for local LLM inference, Hermes Agent, a Google Cloud account (OAuth), Spotify desktop, and an ESP32 for JARVIS NODE
 
 ## Installation
 
@@ -58,9 +75,11 @@ and save it to `jarvis-voice-studio/models/` (the `.onnx.json` is already there)
 
 | Variable | Purpose |
 |---|---|
-| `JARVIS_PROVIDER` | Active provider (`hermes`, `nvidia`, `groq`, `openrouter`, `deepseek`, `gemini`, `openai`) |
+| `JARVIS_PROVIDER` | Active provider (`hermes`, `ollama`, `nvidia`, `groq`, `openrouter`, `deepseek`, `gemini`, `openai`) |
 | `<PROVIDER>_API_KEY` / `<PROVIDER>_MODEL` | Key and model for each provider |
-| `HERMES_API_SERVER_KEY`, `HERMES_API_BASE_URL`, `HERMES_MODEL` | Local Hermes gateway |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Ollama local endpoint and exact model name; no API key is used |
+| `HERMES_CLI_PATH` | Optional explicit path to the Hermes CLI executable; normally discovered from `PATH` or the Windows install directory |
+| `HERMES_API_SERVER_KEY`, `HERMES_API_BASE_URL` | Optional gateway connection test only; normal JARVIS chat uses the CLI |
 | `HERMES_SHORTCUT_PATH` | Hermes Desktop shortcut (default: `Desktop\Hermes.lnk`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth (the token is written by the connect flow) |
 | `PORT` | Local port (default 3000) |
@@ -70,16 +89,19 @@ and save it to `jarvis-voice-studio/models/` (the `.onnx.json` is already there)
 
 Health status without exposing keys: `http://127.0.0.1:3000/api/health`.
 
-## Hermes Agent (optional)
+## Local inference with Ollama
 
-The local Hermes CLI is the preferred agent; without it, JARVIS warns you and falls back to a configured provider. Automation tasks that require Hermes report a failure instead of pretending to run.
+Install Ollama for Windows, start its local service, and download a model that fits the PC, for example `ollama pull qwen3:4b`. In JARVIS, open **Configurações → Provedor de IA**, select **Ollama (local)**, enter the exact model name shown by `ollama list`, and use **TESTAR OLLAMA E LISTAR MODELOS**. The default endpoint is `http://127.0.0.1:11434/v1`; JARVIS accepts only HTTP loopback addresses, so this provider cannot be pointed at an arbitrary network host from the settings UI.
 
-To use the OpenAI-compatible gateway (`http://127.0.0.1:8642/v1`):
+When Ollama is selected, ordinary model requests go to the local model and do not require an API key. If Ollama fails, JARVIS does not silently send the conversation to another cloud provider. The computer's RAM/VRAM and the chosen model determine speed and answer quality; a local model may be less capable than a cloud model. Structured JARVIS actions remain separately controlled by the existing local allowlist and confirmations. Web search, Google connectors, optional cloud voice, and explicitly delegated Hermes tasks are separate services and may use their own external configuration and consent.
 
-1. Configure the provider in Hermes itself (`hermes model`).
-2. In Hermes' own `.env`, set `API_SERVER_ENABLED=true`, `API_SERVER_HOST=127.0.0.1`, `API_SERVER_PORT=8642`, and a strong `API_SERVER_KEY` (different from your provider key).
-3. Run `hermes gateway` and leave the window open.
-4. In JARVIS: **CONFIGURAR APIs → Hermes Agent (local)** (configure APIs), enter the `API_SERVER_KEY`, and use **TESTAR GATEWAY HERMES** (test Hermes gateway).
+## Hermes Agent CLI
+
+When **Hermes CLI (local)** is selected, JARVIS reads only `model.provider` and `model.default` from Hermes (not its credentials), then passes those identifiers explicitly to an isolated one-shot run. Install Hermes on Windows using the [official installation guide](https://hermes-agent.nousresearch.com/docs/getting-started/installation), then run `hermes setup` and `hermes model` in PowerShell to configure its provider. Those provider credentials belong in Hermes' own local setup, not in this repository or the JARVIS chat.
+
+For safety, JARVIS invokes `hermes chat` with `--safe-mode`, explicit provider/model, `--toolsets web`, `--ignore-rules` and a four-tool-turn limit. Safe mode disables MCP servers, plugins, hooks, user config and injected rules; the web toolset permits research/read-only web access. The call is one-shot, and no `--yolo` flag is used. Custom providers requiring a URL/key on the process command line are refused; choose a built-in Hermes provider instead. JARVIS local actions remain limited to its structured allowlist and require approval on both the phone and PC. This is not unrestricted Hermes computer control.
+
+Choose **Hermes CLI (local)** under **CONFIGURAÇÕES → Provedor de IA**, leave the optional gateway key blank, and use **TESTAR HERMES CLI (WEB-ONLY)**. If Hermes is not installed/configured or fails, JARVIS does not silently send the prompt to another AI provider. The optional `API_SERVER_KEY` field only tests a separate local Hermes gateway; it does not route JARVIS chat through that gateway. See the [Hermes CLI reference](https://hermes-agent.nousresearch.com/docs/reference/cli-commands) and [toolsets reference](https://hermes-agent.nousresearch.com/docs/reference/toolsets-reference).
 
 ## Google Calendar and Gmail (optional)
 
@@ -88,7 +110,7 @@ To use the OpenAI-compatible gateway (`http://127.0.0.1:8642/v1`):
 3. Authorized redirect URI: `http://127.0.0.1:3000/oauth/google/callback`.
 4. Enter the Client ID and Secret under **CONECTORES E APIs** (connectors and APIs) and click **CONECTAR CONTA GOOGLE** (connect Google account). In testing mode, add your account as a test user.
 
-Scopes: `calendar.events.owned` (read/create/change events) and `gmail.readonly` (list the 8 most recent messages and read a selected one). JARVIS **does not send, archive, or delete email**. Nothing is read at startup: each query requires its own confirmation, also validated on the backend.
+Scopes: `calendar.events.owned` (read/create/change events) and `gmail.readonly` (list the 8 most recent messages and read a selected one). JARVIS **does not send, archive, or delete email**. Nothing is read at startup: each query requires its own confirmation, also validated on the backend. After approval, relevant records are sent only to the currently selected AI provider to compose the answer; these private-data requests do not fall back to another provider if the selected one fails.
 
 ## Voice (JARVIS Voice Studio)
 
@@ -105,10 +127,11 @@ What was tested, and what was not, is documented in [`jarvis-voice-studio/TESTIN
 ## Security
 
 - The backend listens **only on `127.0.0.1`**. Do not expose the port to the network.
-- Keys and tokens stay in the local `.env` and are **never returned to the browser**.
-- In direct mode, the browser can only trigger **structured tools**; there is no free-form shell, no administrative commands, and no deleting or overwriting documents. New Word files get a unique name in `Documents\JARVIS`.
+- The Ollama adapter is restricted to local loopback. The ESP32 bridge authenticates its connection to JARVIS CORE, but its WebSocket traffic is not encrypted by TLS on a trusted home LAN; see [`jarvis-node/README.md`](jarvis-node/README.md) before enabling it.
+- JARVIS provider keys and tokens stay in the local `.env` and are **never returned to the browser**. Hermes provider credentials remain in Hermes' own local configuration.
+- In direct mode, the browser can only trigger **structured tools**; there is no free-form shell, no administrative commands, and no deleting or overwriting documents. Claude and Manus use fixed URLs; arbitrary web destinations are not accepted. New Word files get a unique name in `Documents\JARVIS`.
 - Extra applications are registered by you (name + path to the `.exe`) and stored in `%LOCALAPPDATA%\JARVIS\apps.json`. Terminals and interpreters (`cmd`, `powershell`, `python`, `node`, …) are blocked.
-- **Heads-up about Hermes:** when it is the provider, ordinary messages may trigger the active *toolsets* **inside Hermes** (terminal, files, etc.). JARVIS cannot limit them; restrict them in Hermes' own configuration.
+- **Hermes CLI boundary:** the JARVIS integration explicitly selects only Hermes' read-only `web` toolset and ignores local rule/skill injection. It does not expose terminal, files, automated browsing, keyboard/mouse or computer-use tools to this JARVIS path.
 - Never commit `.env`, `apps.json`, or tokens. If a key leaks, revoke it with the provider.
 
 ## Opening briefing and Spotify
@@ -132,7 +155,7 @@ After starting the shortcut, say "open JARVIS" or "abrir JARVIS". It uses the lo
 - **Port in use:** set `PORT=3001` in `.env`.
 - **VS Code won't open:** check `code --version` in PowerShell.
 - **API error:** check the key, model, quota, and selected provider.
-- **Quick check:** `.\Check-JARVIS.ps1` validates Node and the server/frontend syntax.
+- **Quick check:** `npm run check` validates the CORE and mobile JavaScript; `npm test` runs the automated suite. `Check-JARVIS-Node.ps1` is also available on Windows.
 
 ## Structure
 
@@ -141,8 +164,10 @@ jarvis/
 ├─ server.js               local backend: providers, OAuth, authorized tools
 ├─ public/                 interface (HTML/CSS/JS), Three.js sphere, chat
 ├─ jarvis-voice-studio/    speech synthesis (local Piper / optional OpenAI) and bridge
+├─ jarvis-node/            ESP32 AP+STA firmware, mobile UI, authenticated PC bridge
 ├─ *.ps1                   start, check, voice shortcut, Spotify
 ├─ .env.example            variable names, no credentials
+├─ jarvis-node/esp32/secrets.example.h  safe local-configuration template
 └─ TODO.md
 ```
 

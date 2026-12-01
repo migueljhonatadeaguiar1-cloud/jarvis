@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+/jarvis-node/esp32/secrets.h
 
 # Dependências e caches
 node_modules/
@@ -17,3 +18,5 @@ __pycache__/
 
 # Modelo de voz (baixe conforme o README)
 jarvis-voice-studio/models/*.onnx
+.pio/
+**/.pio/
