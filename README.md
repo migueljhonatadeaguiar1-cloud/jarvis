@@ -6,7 +6,9 @@
 >
 > 🇧🇷 The assistant itself (UI labels, speech recognition, voice, voice commands) is in **Brazilian Portuguese**. UI labels are quoted below in Portuguese, with an English gloss where helpful.
 
-## Melhorias da V8 (comparação com a versão que estava no GitHub)
+## Melhorias da versão 2.0.6 (comparação com a versão anterior no GitHub)
+
+> A identificação **2.0.6** segue o esquema do autor: **2** representa a geração oficial do JARVIS, e **06** identifica a etapa de desenvolvimento desta versão.
 
 - **JARVIS NODE no celular:** integração completa com ESP32 em modo AP+STA, interface web móvel, autenticação por token e ponte entre o celular e o JARVIS CORE no PC.
 - **Execução contínua no Windows:** scripts para iniciar o CORE em segundo plano ao entrar no Windows, mantê-lo ativo, reiniciá-lo após falhas e registrar logs; também há scripts para instalar e remover a inicialização automática.
